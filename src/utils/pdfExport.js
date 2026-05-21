@@ -1,5 +1,5 @@
 export async function exportToPDF(elementId, filename = 'invoice.pdf') {
-  // Dynamically import html2pdf
+  
   const html2pdf = (await import('html2pdf.js')).default;
 
   const element = document.getElementById(elementId);
