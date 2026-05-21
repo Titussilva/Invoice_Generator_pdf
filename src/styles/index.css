@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #f9f7f2;
+  --ink-dark: #1e1510;
+  --ink-mid: #5c4837;
+  --accent: #d4880a;
+  --rule: #d8d0c0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #ede9e1;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: #1e1510;
+  min-height: 100vh;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #ede9e1; }
+::-webkit-scrollbar-thumb { background: #bfb09a; border-radius: 3px; }
+
+/* Input base */
+.field-input {
+  @apply w-full bg-transparent border-b border-ink-200 py-1.5 px-0 text-ink-900 placeholder-ink-300
+    focus:outline-none focus:border-accent-500 transition-colors duration-200 font-sans text-sm;
+}
+
+.field-input-box {
+  @apply w-full bg-paper-100 border border-ink-200 rounded px-3 py-2 text-ink-900 placeholder-ink-300
+    focus:outline-none focus:border-accent-500 focus:ring-1 focus:ring-accent-500/20 transition-all duration-200 font-sans text-sm;
+}
+
+/* PDF-safe styles */
+@media print {
+  /* Set body background to white and ensure text is dark */
+  html, body {
+    background: white !important;
+    color: #1e1510 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Hide all dashboard UI controls marked with no-print */
+  .no-print {
+    display: none !important;
+  }
+
+  /* Reset Vite/React app layout containers during print */
+  #root,
+  .min-h-screen,
+  main,
+  .flex-1 {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  /* Reset outer container margins/paddings for the preview sheet */
+  .p-6 {
+    padding: 0 !important;
+  }
+
+  .invoice-preview-wrapper {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    --tw-ring-shadow: none !important;
+    --tw-shadow: none !important;
+  }
+
+  .invoice-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: 0 !important; /* Let print pages scale naturally */
+    padding: 15mm 20mm !important; /* Standard print-friendly margins */
+  }
+
+  /* Keep custom accent background and colors intact for printers */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+/* Subtle paper texture overlay */
+.paper-texture {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* Line item row hover */
+.line-row:hover .row-actions { opacity: 1; }
+.row-actions { opacity: 0; transition: opacity 0.15s; }
+
+/* Animate items in */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up { animation: slideUp 0.2s ease forwards; }

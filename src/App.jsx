@@ -1,141 +1,80 @@
-import { useEffect, useRef, useState } from "react";
-import html2pdf from "html2pdf.js";
-
-import InvoiceForm from "./components/InvoiceForm";
-import InvoiceItems from "./components/InvoiceItems";
-import InvoicePreview from "./components/InvoicePreview";
+import React, { useState } from 'react';
+import AppHeader from './components/AppHeader';
+import InvoiceForm from './components/InvoiceForm';
+import LineItemsTable from './components/ListItemsTable';
+import InvoicePreview from './components/InvoicePreview';
+import ActionBar from './components/ActionBar';
+import { useInvoice } from './hooks/useInvoice';
+import './styles/index.css';
 
 export default function App() {
-  const invoiceRef = useRef();
-
-  const [invoiceInfo, setInvoiceInfo] = useState({
-    companyName: "Titus Technologies",
-    companyAddress: "Madurai, Tamil Nadu",
-    clientName: "",
-    clientAddress: "",
-    invoiceNumber: "INV-1001",
-    date: new Date().toISOString().split("T")[0],
-    taxRate: 18,
-  });
-
-  const [items, setItems] = useState([
-    {
-      id: 1,
-      description: "",
-      quantity: 1,
-      rate: 0,
-    },
-  ]);
-
-  useEffect(() => {
-    localStorage.setItem("invoiceInfo", JSON.stringify(invoiceInfo));
-    localStorage.setItem("invoiceItems", JSON.stringify(items));
-  }, [invoiceInfo, items]);
-
-  const handleChange = (e) => {
-    setInvoiceInfo({
-      ...invoiceInfo,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const addItem = () => {
-    setItems([
-      ...items,
-      {
-        id: Date.now(),
-        description: "",
-        quantity: 1,
-        rate: 0,
-      },
-    ]);
-  };
-
-  const updateItem = (id, field, value) => {
-    setItems(
-      items.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item
-      )
-    );
-  };
-
-  const deleteItem = (id) => {
-    setItems(items.filter((item) => item.id !== id));
-  };
-
-  const subtotal = items.reduce(
-    (acc, item) => acc + item.quantity * item.rate,
-    0
-  );
-
-  const tax = subtotal * (invoiceInfo.taxRate / 100);
-  const total = subtotal + tax;
-
-  const generatePDF = () => {
-    const element = invoiceRef.current;
-
-    html2pdf()
-      .set({
-        margin: 0.5,
-        filename: "invoice.pdf",
-        image: { type: "jpeg", quality: 1 },
-        html2canvas: { scale: 2 },
-        jsPDF: {
-          unit: "in",
-          format: "a4",
-          orientation: "portrait",
-        },
-      })
-      .from(element)
-      .save();
-  };
+  const [showPreview, setShowPreview] = useState(true);
+  const {
+    invoice,
+    updateField,
+    addItem,
+    updateItem,
+    removeItem,
+    duplicateItem,
+    resetInvoice,
+    totals,
+  } = useInvoice();
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
-      <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-8">
-        <div className="bg-white p-6 rounded-2xl shadow-lg">
-          <h1 className="text-3xl font-bold mb-6">
-            Invoice Generator
-          </h1>
+    <div className="min-h-screen flex flex-col">
+      <AppHeader onReset={resetInvoice} />
 
-          <InvoiceForm
-            invoiceInfo={invoiceInfo}
-            handleChange={handleChange}
-          />
+      <main className="flex-1 flex flex-col lg:flex-row gap-0 overflow-hidden">
+        {/* Left Panel — Editor */}
+        <div className="no-print lg:w-[420px] xl:w-[460px] shrink-0 bg-paper-100 border-r border-ink-200 overflow-y-auto">
+          <div className="p-6">
+            {/* Form heading */}
+            <div className="mb-6">
+              <h2 className="font-serif text-2xl text-ink-900">Build Invoice</h2>
+              <p className="text-ink-400 text-xs mt-1 font-mono">Fill in the details on the left, preview updates live →</p>
+            </div>
 
-          <InvoiceItems
-            items={items}
-            addItem={addItem}
-            updateItem={updateItem}
-            deleteItem={deleteItem}
-          />
-
-          <div className="flex gap-4 mt-8">
-            <button
-              onClick={generatePDF}
-              className="bg-blue-600 text-white px-6 py-3 rounded-lg"
-            >
-              Export PDF
-            </button>
-
-            <button
-              onClick={() => window.print()}
-              className="bg-gray-700 text-white px-6 py-3 rounded-lg"
-            >
-              Print Invoice
-            </button>
+            {/* Invoice details */}
+            <InvoiceForm invoice={invoice} onUpdate={updateField} />
           </div>
         </div>
 
-        <InvoicePreview
-          ref={invoiceRef}
-          invoiceInfo={invoiceInfo}
-          items={items}
-          subtotal={subtotal}
-          tax={tax}
-          total={total}
-        />
-      </div>
+        {/* Right Panel — Preview + Items */}
+        <div className="flex-1 overflow-y-auto bg-ink-100/30">
+          {/* Line Items Editor */}
+          <div className="no-print bg-white border-b border-ink-200 px-6 py-5 shadow-sm">
+            <LineItemsTable
+              items={invoice.items}
+              onAdd={addItem}
+              onUpdate={updateItem}
+              onRemove={removeItem}
+              onDuplicate={duplicateItem}
+              currency={invoice.currency}
+              totals={totals}
+            />
+          </div>
+
+          {/* Live Preview */}
+          {showPreview && (
+            <div className="p-6">
+              <div className="flex items-center gap-2 mb-4 no-print">
+                <div className="h-px flex-1 bg-ink-200"></div>
+                <span className="text-xs font-mono text-ink-400 uppercase tracking-widest">Live Preview</span>
+                <div className="h-px flex-1 bg-ink-200"></div>
+              </div>
+              <div className="invoice-preview-wrapper max-w-[800px] mx-auto shadow-2xl shadow-ink-900/20 rounded overflow-hidden ring-1 ring-ink-200">
+                <InvoicePreview invoice={invoice} totals={totals} />
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+
+      <ActionBar
+        invoiceNumber={invoice.invoiceNumber}
+        showPreview={showPreview}
+        onTogglePreview={() => setShowPreview(p => !p)}
+      />
     </div>
   );
 }
